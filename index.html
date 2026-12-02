@@ -3,187 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Goblet of Fire | GBDA 414 Group 4</title>
+<title>Alien Intelligence: Lost in Translation | GBDA 414 Group 4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body data-stage="idle" data-view="intro">
+<body data-view="intro" data-mood="idle">
+<canvas id="space" aria-hidden="true"></canvas>
 
 <header class="top">
-  <h1 class="title">The Goblet of Fire</h1>
+  <h1 class="title">Alien Intelligence <span>Lost in Translation</span></h1>
   <ol class="steps" id="steps">
-    <li data-step="name"><span>1</span>Your name</li>
-    <li data-step="interrogation"><span>2</span><b id="stepQuestions">The questions</b></li>
-    <li data-step="reveal"><span>3</span>What really happened</li>
+    <li data-step="contact"><span>1</span>First contact</li>
+    <li data-step="questions"><span>2</span>Its questions</li>
+    <li data-step="verdict"><span>3</span>Its verdict</li>
   </ol>
   <div class="top-right">
     <button id="helpBtn" class="quiet" aria-expanded="false">How it works</button>
     <button id="soundBtn" class="quiet" aria-pressed="true">Sound on</button>
-    <button id="dictBtn">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c3-1.4 6-1.4 10 .6 4-2 7-2 10-.6v14c-3-1.4-6-1.4-10 .6-4-2-7-2-10-.6z"/><path d="M12 5.6v14"/></svg>
-      Practice
-    </button>
   </div>
 </header>
 
-<!-- ============ Welcome: what is about to happen, for someone who knows none of it ============ -->
+<!-- ============ Welcome: what is about to happen ============ -->
 <main class="view intro-view">
   <section class="intro-story">
-    <div class="intro-lead">
-      <div class="goblet" data-goblet></div>
-      <h2>A machine is about to question you.</h2>
+    <h2>Something is trying to talk to you.</h2>
+    <p class="intro-lead">An alien is watching you through the camera. It will decide what you mean.</p>
+
+    <ol class="intro-steps">
+      <li><div class="pic" id="stepAsk"></div><h3><span>1</span>It asks</h3></li>
+      <li><div class="pic" id="stepShow"></div><h3><span>2</span>Answer with your hands or face</h3></li>
+      <li><div class="pic" id="stepJudge"></div><h3><span>3</span>See how it read you</h3></li>
+    </ol>
+
+    <div class="intro-go">
+      <div class="intro-actions">
+        <button id="beginBtn" class="primary big">Start</button>
+        <button id="noCamBtn" class="quiet">Play without a camera</button>
+      </div>
+      <p class="intro-note">About 4 minutes. It uses your camera, nothing is recorded, and its judgements are made up.</p>
     </div>
-    <p>A magic cup has drawn a name for a dangerous contest. A machine thinks it is yours.</p>
-    <p>You say you never entered. It questions you, and you answer with your hands.</p>
-    <p class="intro-ease">No sign language needed. About 3 minutes.</p>
   </section>
 
-  <ol class="intro-steps">
-    <li><span>1</span><div><h3>Tell it your name</h3><p>Spell it by copying the hand shapes on screen.</p></div></li>
-    <li><span>2</span><div><h3>Answer YES or NO</h3><p>Shake your head for no and nod for yes, as signers do. It watches your hands and face.</p></div></li>
-    <li><span>3</span><div><h3>Hear its verdict</h3><p>Then see what it got wrong.</p></div></li>
-  </ol>
-
-  <section class="intro-foot">
-    <p class="intro-why"><b>Why?</b> Machines can read signs and still misread people.</p>
-    <div class="intro-actions">
-      <button id="beginBtn" class="primary big">Start</button>
-      <button id="beginDemoBtn" class="quiet" hidden>Try without a camera</button>
-      <span>It will ask to use your camera. Your video stays on this computer.</span>
-    </div>
+  <!-- an empty window onto the 3D space: the alien waits here, already talking -->
+  <section class="intro-hero" aria-hidden="true">
+    <div class="intro-alien" id="introAlien"></div>
+    <div class="glyphs" id="introGlyphs"></div>
   </section>
 </main>
 
-<!-- ============ Camera on the left, the Goblet and Dumbledore on the right ============ -->
-<main class="view station-view">
-  <section class="station">
+<!-- ============ The encounter: its eyes on the left, the alien on the right ============ -->
+<main class="view contact-view">
+  <section class="eyes">
     <div class="cam">
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
-      <div class="cam-status" id="camStatus">
-        <svg viewBox="0 0 48 30" aria-hidden="true"><rect x="1.5" y="3" width="30" height="24" rx="5"/><path d="M33 12l12-7v20l-12-7z"/></svg>
-        <button id="startBtn" class="primary big">Start camera</button>
-        <p>Your video stays on this computer.</p>
-        <button id="demoBtn" class="quiet" hidden>Continue without a camera</button>
-      </div>
-      <!-- what the machine sees in your hand, shown where you are already looking -->
-      <div class="detected">
-        <div class="current" id="current" aria-live="polite">–</div>
-        <div class="detected-read">
-          <p id="detectedText">Hold up a letter</p>
-          <div class="hold"><i id="holdBar"></i></div>
+      <div class="scan"></div>
+      <div class="cam-status" id="camStatus"><strong>Starting the camera…</strong><p>This takes a few seconds the first time.</p></div>
+    </div>
+    <p class="can-see" id="canSee">What it can see you do</p>
+    <div class="behaviours" id="behaviours"></div>
+  </section>
+
+  <section class="encounter">
+    <div class="alien" id="alien"></div>
+    <div class="speech">
+      <div class="glyphs" id="glyphs"></div>
+      <p class="translation" id="translation"></p>
+    </div>
+    <div class="action">
+      <p class="prompt" id="prompt" aria-live="polite"></p>
+      <div class="choices" id="choices"></div>
+      <div class="timer" id="timer"><i id="timerBar"></i></div>
+      <div class="verdict" id="verdict" hidden>
+        <h2 id="verdictTitle"></h2>
+        <p id="verdictLine"></p>
+        <div class="verdict-foot">
+          <button id="reportBtn" class="primary">See how it read you</button>
+          <span>This verdict is fiction. It says nothing true about you.</span>
         </div>
       </div>
     </div>
-    <div class="ref-grid" id="alphabet" aria-label="ASL alphabet. Choose a letter to practise it."></div>
-  </section>
-
-  <section class="stage">
-    <div class="stagebox">
-      <!-- step 1: the machine asks who you are -->
-      <div class="scene scene-name">
-        <div class="goblet" data-goblet></div>
-        <h2 id="prompt">Start the camera to begin</h2>
-        <p id="promptSub">Then spell your name with your hand.</p>
-        <aside class="register" id="register" hidden>
-          <div class="register-head"><span>Spelled</span><span>The machine read</span></div>
-          <ol id="registerRows"></ol>
-          <button id="registerClear" class="quiet">Clear list</button>
-        </aside>
-      </div>
-
-      <!-- the name the machine settles on -->
-      <div class="scene scene-verdict">
-        <div class="goblet" data-goblet></div>
-        <p class="considering">The machine reads your name.</p>
-        <div class="slip"><p class="slip-name" id="announceName"></p></div>
-        <p class="chosen">That is who it thinks you are.</p>
-      </div>
-
-      <!-- the machine's verdict, before the reveal -->
-      <div class="scene scene-ruling" id="ruling">
-        <p class="ruling-pre">The machine has decided.</p>
-        <h2 id="rulingTitle"></h2>
-        <p id="rulingSub"></p>
-      </div>
-
-      <!-- step 2: Dumbledore, made of light and type -->
-      <div class="scene scene-dumbledore" id="dumbledore" data-tier="1">
-        <div class="light-wrap"><div class="light"></div></div>
-        <div class="q-area"><p class="question" id="question" aria-live="assertive"></p></div>
-        <p class="narration" id="narration"></p>
-      </div>
-    </div>
-
-    <div class="entry" id="entry" aria-live="polite"></div>
-    <div class="controls">
-      <button id="spaceBtn">Space</button>
-      <button id="backBtn">Delete</button>
-      <button id="clearBtn">Clear</button>
-      <button id="submitBtn" class="primary">That is my name</button>
-    </div>
-
-    <div class="under">
-      <p class="face-line" id="faceLine">The machine is looking for your face.</p>
-      <div class="wait-block">
-        <p id="waitHint"></p>
-        <div class="wait"><i id="waitBar"></i></div>
-      </div>
-    </div>
   </section>
 </main>
 
-<!-- ============ Step 3: the book and the film, one moment at a time ============ -->
-<main class="view reveal-view">
-  <div class="reveal-head">
-    <div>
-      <h2>The book says he asked calmly.</h2>
-      <p id="revealWhere"></p>
+<!-- ============ The result: its verdict, then what you meant, what it saw, what it thought ============ -->
+<main class="view report-view">
+  <header class="result">
+    <div class="result-alien" id="resultAlien"></div>
+    <div class="result-verdict">
+      <p id="resultWho"></p>
+      <h2 id="resultTitle"></h2>
+      <p id="resultLine"></p>
     </div>
-    <button id="againBtn" class="quiet">Start over</button>
-  </div>
-  <div class="reveal-page">
-    <section class="book">
-      <div class="col-head"><h3>The book</h3><p>What the machine wrote down</p></div>
-      <div class="col-body" id="bookPage"></div>
-    </section>
-    <section class="film">
-      <div class="col-head"><h3>The film</h3><p>What happened in front of the camera</p></div>
-      <div class="col-body" id="filmPage"></div>
-    </section>
-  </div>
-  <div class="reveal-nav">
-    <button id="revealBack">Back</button>
-    <span id="revealCount"></span>
-    <button id="revealNext" class="primary">Next</button>
-  </div>
+    <div class="score">
+      <div class="marks" id="marks"></div>
+      <p id="scoreLine"></p>
+    </div>
+  </header>
+
+  <div class="cards" id="cards"></div>
+
+  <footer class="result-foot">
+    <div class="result-why">
+      <p id="resultWhy"></p>
+      <p class="elsewhere" id="elsewhere"></p>
+    </div>
+    <div class="result-actions">
+      <button id="againBtn" class="quiet">Finish</button>
+      <button id="reportNext" class="primary big">Meet another alien</button>
+    </div>
+  </footer>
 </main>
 
-<!-- ============ Practice: the letters, and the grammar on the face ============ -->
-<main class="view dict-view" id="dictView">
-  <div class="dict-head">
-    <button data-back>← Back to the Goblet</button>
-    <h2>Practice</h2>
-  </div>
-  <div class="dict-panels">
-    <section class="dict-browse">
-      <div class="dict-tabs">
-        <button data-tab="alphabet" class="on">Letters</button>
-        <button data-tab="face">The face</button>
-      </div>
-      <div class="dict-grid alphabet"></div>
-    </section>
-    <section class="detail">
-      <div class="detail-title"></div>
-      <div class="detail-figure"></div>
-      <div class="detail-text"></div>
-      <p class="detail-live" hidden></p>
-      <p class="detail-ref"></p>
-    </section>
-  </div>
-</main>
-
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,17 +1,25 @@
-# GBDA 414, Group 4: The Goblet of Fire
+# GBDA 414, Group 4: Alien Intelligence — Lost in Translation
 
-A webcam piece where a machine questions you and you answer in sign language. It reads your hands and face, then decides whether it believes you.
-
-**Try it:** https://pkravets2.github.io/sign-translator/
+A first-contact installation. An alien watches you through the camera, asks you three things, and decides what you mean from how you move. It sees what you do. It does not understand you.
 
 ## How to use it
 
-1. Open the link in Chrome or Edge, press **Start** and allow the camera.
-2. Spell your name by copying the hand shapes on screen. Hold each letter still.
-3. Answer four questions by spelling YES or NO. Shake your head for no and nod for yes.
-4. See the machine's verdict, then what really happened.
+1. Press **Start** and allow the camera.
+2. The alien asks something. Pick what you want to tell it.
+3. Say it without words: wave, show an open hand, smile, frown, and so on. The pictures under the camera show everything it can see.
+4. Watch it react, then get its verdict. One last screen shows what you meant, what it saw, and what it thought.
 
-**How it works** in the top bar explains it again at any time. **Practice** shows the letters up close.
+No camera? Press **Play without a camera** and pick the pictures by hand. **How it works** in the top bar explains it again at any time.
+
+## The aliens
+
+There are three kinds, and each visit meets a different one. They see the same nine behaviours but read them differently.
+
+- **The Watcher** learned about Earth by watching predators.
+- **The Counter** only knows how to count and measure.
+- **The Gardener** learned about living things from plants.
+
+Add `?alien=watcher`, `?alien=counter` or `?alien=gardener` to the address to pick one. Their rules and lines are in `js/story.js`.
 
 ## Run it on your own computer
 
@@ -25,7 +33,7 @@ Open http://localhost:8771 in Chrome or Edge.
 
 ## Credits
 
-- Hand and face tracking: Google MediaPipe.
-- Hand-sign drawings: public domain, from wpclipart via [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:ASL_letters).
-- Letter recognition trained on two Kaggle datasets: [asl-alphabet](https://www.kaggle.com/datasets/grassknoted/asl-alphabet) and [asl-dataset](https://www.kaggle.com/datasets/ayuraj/asl-dataset).
-- A student project, not affiliated with Harry Potter.
+- Movement tracking: Google MediaPipe. 3D: three.js.
+- What an alien decides about you is fiction. Nothing is recorded.
+
+Files left over from the group's earlier project, The Goblet of Fire, are not used by this one.
