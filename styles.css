@@ -50,64 +50,53 @@ button:hover:not(:disabled) { border-color: var(--calm); }
 button:disabled { opacity: .4; cursor: default; }
 button.primary { background: var(--calm); border-color: var(--calm); color: var(--ink); }
 button.primary:hover:not(:disabled) { background: #d6fbe9; }
-button.quiet { background: none; border-color: transparent; color: var(--muted); font-weight: 400; padding: 0 10px; }
-button.quiet:hover:not(:disabled) { color: var(--text); border-color: transparent; }
-button.big { min-height: clamp(54px, 7.4vh, 72px); padding: 0 44px; font-size: clamp(19px, 2.7vh, 24px); }
+button.big { min-height: clamp(54px, 7.4vh, 72px); padding: 0 clamp(26px, 2.4vw, 44px); font-size: clamp(19px, 2.7vh, 24px); white-space: nowrap; }
+button.big:not(.primary) { background: color-mix(in srgb, var(--panel) 80%, transparent); border-color: var(--muted); }
+.note { color: var(--muted); font-size: var(--text-s); }
 
-/* ---------- top bar ---------- */
-.top { flex: none; height: clamp(54px, 8vh, 84px); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.title { font-family: var(--alien); font-size: clamp(28px, 4.6vh, 46px); line-height: 1; white-space: nowrap; color: var(--signal); transition: color .8s; }
-.title span { color: var(--muted); font-size: .72em; margin-left: .3em; }
-.steps { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 28px); color: var(--muted); }
-.steps li { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.steps li + li::before { content: ""; width: clamp(14px, 2.4vw, 48px); height: 2px; background: var(--line); margin-right: clamp(0px, .8vw, 16px); }
-.steps span { width: 1.9em; height: 1.9em; display: grid; place-items: center; border-radius: 50%; background: var(--panel-2); font-weight: 700; }
-.steps li.on { color: var(--text); font-weight: 700; }
-.steps li.on span { background: var(--calm); color: var(--ink); }
-.top-right { display: flex; align-items: center; gap: 4px; }
-.top-right button { min-height: clamp(40px, 5.4vh, 50px); white-space: nowrap; }
-body[data-view="intro"] .steps { visibility: hidden; }
-body[data-view="intro"]:not([data-help="open"]) #helpBtn { visibility: hidden; }
-body[data-help="open"] #helpBtn { color: var(--text); font-weight: 700; }
-body[data-help="open"] :is(#noCamBtn, .intro-note) { display: none; }
+/* ---------- top bar: only the briefing and the sound ---------- */
+.top { flex: none; height: clamp(54px, 8vh, 84px); display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.top button { min-height: clamp(40px, 5.4vh, 50px); padding: 0 16px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 400; background: color-mix(in srgb, var(--panel) 70%, transparent); border-color: var(--muted); }
+.top svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.top .off, #soundBtn[aria-pressed="true"] .waves { display: none; }
+#soundBtn[aria-pressed="true"] .off { display: inline; }
 
 /* ---------- views ---------- */
 .view { flex: 1; min-height: 0; display: none; padding-bottom: clamp(14px, 2.6vh, 30px); }
 body[data-view="intro"] .intro-view { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(24px, 4vw, 80px); }
 body[data-view="contact"] .contact-view { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 60px); }
-body[data-view="report"] .report-view { display: flex; flex-direction: column; gap: var(--gap); }
+body[data-view="report"] .report-view { display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.6vh, 30px); }
+
+/* ---------- a title with the alien's writing behind it ---------- */
+/* Used for the welcome and for the verdict: our word, laid over theirs. */
+.signal-title {
+  position: relative; isolation: isolate; width: fit-content; max-width: 100%;
+  font-family: var(--alien); line-height: .9; letter-spacing: var(--track); white-space: nowrap;
+  color: var(--signal); text-shadow: 0 0 34px color-mix(in srgb, var(--signal) 40%, transparent);
+}
+.ghost { position: absolute; inset: 0 var(--track) 0 0; z-index: -1; display: flex; align-items: center; justify-content: space-between; opacity: .34; text-shadow: none; }
+.ghost .word { display: contents; }
+.ghost .glyph { width: .46em; height: .46em; }
 
 /* ---------- welcome ---------- */
-/* Left: one line of story, three pictures, one button. Right: the alien itself. */
-.intro-story { display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 3.8vh, 46px); min-width: 0; }
-.intro-story > * { animation: rise .5s ease both; }
-.intro-story > :nth-child(2) { animation-delay: .1s; }
-.intro-story > :nth-child(3) { animation-delay: .22s; }
-.intro-story > :nth-child(4) { animation-delay: .36s; }
-.intro-story h2 { font-family: var(--alien); font-size: clamp(46px, 10.5vh, 112px); line-height: .88; color: var(--calm); text-shadow: 0 0 34px color-mix(in srgb, var(--calm) 30%, transparent); }
-.intro-lead { font-size: clamp(21px, 3.5vh, 34px); line-height: 1.3; max-width: 24em; }
-.intro-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 24px); }
-.intro-steps li { display: flex; flex-direction: column; gap: clamp(8px, 1.5vh, 16px); }
-.pic { height: clamp(70px, 12vh, 132px); display: flex; align-items: center; justify-content: center; gap: clamp(6px, .9vw, 18px); background: color-mix(in srgb, var(--panel) 82%, transparent); border: 1px solid var(--line); border-radius: 14px; color: var(--signal); }
-.pic .icon { height: 64%; aspect-ratio: 1; }
-.pic .word { display: flex; gap: 4px; }
-.pic .glyph { width: clamp(26px, 5vh, 52px); height: clamp(26px, 5vh, 52px); opacity: 1; animation: none; }
-.pic b { font-family: var(--alien); font-size: clamp(44px, 8.4vh, 88px); line-height: 1; font-weight: 400; }
-.pic .mark { width: clamp(38px, 6.8vh, 72px); height: clamp(38px, 6.8vh, 72px); animation: none; }
-.intro-steps h3 { display: flex; align-items: flex-start; gap: clamp(8px, .8vw, 14px); font-size: clamp(19px, 2.9vh, 28px); font-weight: 700; line-height: 1.2; }
-.intro-steps h3 span { flex: none; width: 1.5em; height: 1.5em; margin-top: -.15em; display: grid; place-items: center; border-radius: 50%; background: var(--calm); color: var(--ink); }
-.intro-go { display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 16px); }
-.intro-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: var(--text-m); }
-.intro-actions .big { min-width: clamp(180px, 17vw, 300px); }
-.intro-note { color: var(--muted); font-size: var(--text-s); }
-.intro-hero { display: flex; flex-direction: column; align-items: center; gap: var(--gap); min-height: 0; min-width: 0; color: var(--signal); }
-.intro-alien { flex: 1; align-self: stretch; min-height: 0; }
-.intro-hero .glyphs { flex: none; padding-bottom: clamp(8px, 3vh, 36px); }
+/* One word, one line, two buttons. The alien waits on the right. */
+.intro-story { display: flex; flex-direction: column; min-width: 0; }
+.intro-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 3.6vh, 40px); }
+.intro-main > *, .intro-story > .note { animation: rise .5s ease both; }
+.intro-main > :nth-child(2) { animation-delay: .12s; }
+.intro-main > :nth-child(3) { animation-delay: .26s; }
+.intro-story > .note { animation-delay: .5s; max-width: 46em; }
+.intro-main .signal-title { --track: .34em; --signal: var(--calm); font-size: clamp(56px, min(12.5vh, 7vw), 140px); }
+.intro-lead { font-size: clamp(22px, 3.7vh, 36px); line-height: 1.3; }
+.intro-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.intro-actions .primary { min-width: clamp(180px, 15vw, 280px); }
+/* an empty window onto the 3D space: the alien is drawn behind it */
+.intro-alien { min-height: 0; min-width: 0; }
 
-/* ---------- left: the alien's eyes ---------- */
+/* ---------- left: the camera ---------- */
 .eyes, .encounter { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; }
 .cam { position: relative; flex: 1; min-height: 110px; background: var(--panel); border: 2px solid var(--line); border-radius: 16px; overflow: hidden; transition: border-color .8s, box-shadow .8s; }
-body[data-watching="camera"] .cam, body[data-scan="on"] .cam { border-color: var(--signal); box-shadow: 0 0 40px -12px var(--signal); }
+body[data-watching] .cam, body[data-scan="on"] .cam { border-color: var(--signal); box-shadow: 0 0 40px -12px var(--signal); }
 .cam video, .cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 .cam video { filter: saturate(.55) contrast(1.05); }
 .scan { position: absolute; left: 0; right: 0; top: 0; height: 22%; opacity: 0; pointer-events: none; z-index: 2; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--signal) 30%, transparent) 85%, var(--signal) 100%); }
@@ -118,110 +107,107 @@ body[data-scan="on"] .scan { opacity: 1; animation: sweep 2.4s linear infinite; 
 .cam-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 body[data-camera="on"] .cam-status { display: none; }
 
-.can-see { flex: none; color: var(--muted); font-size: var(--text-m); }
+/* The demand to respond. Over a live camera it sits along the top, so the visitor can still
+   see themself. With the camera off it fills the empty screen. */
+.respond { position: absolute; inset: 0 0 auto; z-index: 4; display: none; flex-direction: column; align-items: center; gap: clamp(2px, .8vh, 8px); text-align: center; padding: clamp(12px, 2.4vh, 26px) 12px clamp(26px, 5vh, 54px); background: linear-gradient(180deg, rgba(6, 9, 10, .88) 40%, transparent); pointer-events: none; }
+body[data-watching] .respond { display: flex; }
+body[data-camera="off"] .respond { inset: 0; justify-content: center; padding: 12px; background: var(--panel); }
+.respond strong { font-family: var(--alien); font-weight: 400; font-size: clamp(44px, min(9vh, 5.4vw), 96px); line-height: .9; letter-spacing: .06em; white-space: nowrap; color: var(--signal); text-shadow: 0 0 26px color-mix(in srgb, var(--signal) 50%, transparent); animation: urge 1.1s ease-in-out infinite; }
+.respond span { font-size: clamp(19px, 2.9vh, 27px); }
+@keyframes urge { 50% { opacity: .45; } }
+.cam-tag { position: absolute; left: clamp(8px, 1.4vh, 14px); bottom: clamp(8px, 1.4vh, 14px); z-index: 5; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--muted); border-radius: 8px; background: rgba(6, 9, 10, .74); font-family: var(--alien); font-size: clamp(20px, 3vh, 28px); line-height: 1.3; letter-spacing: .06em; }
+.cam-tag i { width: .42em; height: .42em; border-radius: 50%; background: var(--muted); }
+body[data-camera="on"] .cam-tag i { background: #3ee07f; box-shadow: 0 0 8px #3ee07f; }
+
 .behaviours { flex: none; display: grid; grid-template-columns: repeat(9, 1fr); gap: clamp(3px, .4vw, 8px); }
 .tile { position: relative; min-height: 0; height: clamp(86px, 14vh, 136px); padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; background: var(--panel); border-radius: 10px; overflow: hidden; cursor: default; color: var(--muted); }
 .tile:hover:not(:disabled) { border-color: var(--line); }
-.tile span { position: relative; z-index: 1; font-size: clamp(15px, 1.9vh, 18px); font-weight: 400; line-height: 1.1; text-align: center; }
+.tile span { position: relative; z-index: 1; font-size: clamp(16px, 1.9vh, 18px); font-weight: 400; line-height: 1.1; text-align: center; }
 .tile .icon { position: relative; z-index: 1; flex: 1; min-height: 0; width: 100%; }
 .tile .fill { position: absolute; left: 0; bottom: 0; height: 100%; width: 0; background: color-mix(in srgb, var(--calm) 28%, transparent); }
 .tile.on { color: var(--text); border-color: var(--calm); }
 .icon { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .icon .dot { stroke-width: 4.5; }
-/* when it is the visitor's turn, the pictures can also be picked by hand */
+/* when it waits for a response, the pictures can also be picked by hand */
 body[data-watching] .tile { cursor: pointer; color: var(--text); }
 body[data-watching] .tile:hover { border-color: var(--calm); }
 body[data-watching="pictures"] .tile { border-color: var(--calm); }
 
 /* ---------- right: the alien ---------- */
-/* the words sit over the 3D floor, so the lower part of this side is darkened behind them */
-.encounter { background: linear-gradient(to top, rgba(6, 9, 10, .9) 0%, rgba(6, 9, 10, .72) 46%, transparent 60%); }
 /* an empty window onto the 3D space: the alien is drawn behind it, centred here */
 .alien { flex: 1; min-height: 130px; }
-.speech { flex: none; min-height: clamp(84px, 14vh, 134px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; color: var(--signal); transition: color .8s; }
-.glyphs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(12px, 1.4vw, 24px); min-height: clamp(30px, 5vh, 48px); }
+/* what it writes, what it seems to be doing, and how long it will wait */
+.console { flex: none; height: clamp(190px, 31vh, 320px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.2vh, 24px); padding: clamp(12px, 2.4vh, 26px) clamp(16px, 2vw, 36px); text-align: center; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); border-radius: 16px; transition: border-color .8s; }
+body[data-watching] .console { border-color: var(--signal); }
+.glyphs { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(4px, 1vh, 10px) clamp(12px, 1.4vw, 24px); min-height: clamp(28px, 4.6vh, 44px); color: var(--signal); transition: color .8s; }
 .glyphs .word { display: flex; gap: 3px; }
 .glyph { width: clamp(24px, 4.2vh, 40px); height: clamp(24px, 4.2vh, 40px); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; animation: mark .12s ease both; animation-delay: calc(var(--i) * var(--gap, 85ms)); }
 .glyph .solid { fill: currentColor; stroke: none; }
 .glyph.tally { stroke-width: 2.8; }
 @keyframes mark { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; } }
-.translation { font-family: var(--alien); font-size: clamp(30px, 5.6vh, 56px); line-height: 1; min-height: 1em; text-shadow: 0 0 22px color-mix(in srgb, var(--signal) 45%, transparent); }
-
-.action { flex: none; height: clamp(170px, 27vh, 270px); display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 14px); }
-.prompt { font-size: clamp(20px, 3vh, 28px); line-height: 1.25; min-height: 1.25em; }
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.2vh, 12px); }
-.choices button { display: flex; align-items: center; gap: 14px; text-align: left; padding: 8px 16px; font-size: var(--text-m); line-height: 1.2; font-weight: 400; }
-.choices button b { flex: none; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: var(--calm); color: var(--ink); }
-.timer { display: none; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
-.timer i { display: block; height: 100%; width: 100%; background: var(--calm); border-radius: 4px; }
-body[data-watching="camera"] .timer { display: block; }
-
-.verdict { display: flex; flex-direction: column; gap: clamp(4px, 1vh, 10px); }
-.verdict h2 { animation: stamp .5s cubic-bezier(.2, 1.4, .4, 1) both; font-family: var(--alien); font-size: clamp(44px, 9vh, 92px); line-height: .9; color: var(--signal); text-shadow: 0 0 30px color-mix(in srgb, var(--signal) 50%, transparent); }
-.verdict > p { font-size: clamp(20px, 3vh, 28px); }
-.verdict-foot { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; color: var(--muted); margin-top: auto; }
+.prompt { font-family: var(--alien); font-size: clamp(28px, 4.8vh, 50px); line-height: 1; letter-spacing: .05em; min-height: 1em; }
+.timer { width: min(100%, 560px); height: clamp(10px, 1.6vh, 16px); background: var(--line); border-radius: 8px; overflow: hidden; visibility: hidden; }
+.timer i { display: block; height: 100%; width: 100%; background: var(--signal); border-radius: 8px; }
+body[data-watching] .timer { visibility: visible; }
 
 /* ---------- the result ---------- */
-/* One screen: the verdict, how often it understood, one card per question, one line of why. */
-.result { flex: none; display: flex; align-items: center; gap: clamp(16px, 2vw, 40px); }
+/* One screen: the verdict, then one card per response. Nothing explains why. */
+.result { flex: none; display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2vw, 40px); }
 /* an empty window onto the 3D space: the alien is drawn behind it */
 .result-alien { flex: none; width: clamp(110px, 21vh, 230px); height: clamp(110px, 21vh, 230px); }
-.result-verdict { flex: 1; min-width: 0; }
-.result-verdict p { font-size: clamp(19px, 2.9vh, 28px); color: var(--muted); }
-.result-verdict h2 { font-family: var(--alien); font-size: clamp(54px, 11.5vh, 124px); line-height: .86; color: var(--signal); text-shadow: 0 0 34px color-mix(in srgb, var(--signal) 50%, transparent); animation: stamp .5s cubic-bezier(.2, 1.4, .4, 1) both; }
-.result-verdict h2 + p { color: var(--text); }
-.score { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: clamp(6px, 1.2vh, 12px); font-size: var(--text-m); color: var(--muted); }
-.marks { display: flex; gap: clamp(8px, 1vw, 16px); }
+.result-verdict { min-width: 0; display: flex; flex-direction: column; gap: clamp(6px, 1.4vh, 14px); }
+.result-verdict .signal-title { --track: .14em; font-size: clamp(50px, min(11.5vh, 5.6vw), 124px); animation: stamp .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.result-verdict p { font-size: clamp(21px, 3.3vh, 32px); }
 .right { --result: #6ff2b0; }
+.unsure { --result: #ffcc55; }
 .wrong { --result: #ff5b4a; }
-.mark { width: clamp(44px, 7.4vh, 78px); height: clamp(44px, 7.4vh, 78px); display: grid; place-items: center; border-radius: 50%; border: 3px solid currentColor; color: var(--result); animation: pop .35s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: calc(.5s + var(--n) * .6s); }
-.mark svg, .stamp svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 
-.cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 22px); }
-.card { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(6px, 1.3vh, 16px); min-height: 0; overflow: hidden; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 1px solid var(--line); border-radius: 14px; padding: clamp(10px, 1.8vh, 22px) clamp(14px, 1.4vw, 26px) 0; animation: rise .45s ease both; animation-delay: calc(.3s + var(--n) * .6s); }
+.cards { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 22px); }
+.card { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(12px, 2.6vh, 30px); min-height: 0; overflow: hidden; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 1px solid var(--line); border-radius: 14px; padding: clamp(12px, 2.2vh, 26px) clamp(14px, 1.4vw, 26px) 0; animation: rise .45s ease both; animation-delay: calc(.3s + var(--n) * .6s); }
 .card h4 { color: var(--muted); font-size: var(--text-s); }
-.card p { font-size: clamp(20px, 3.5vh, 34px); line-height: 1.2; }
-.card small { display: block; font-size: var(--text-s); line-height: 1.25; color: var(--muted); margin-top: 2px; }
+.card p { font-size: clamp(21px, 3.5vh, 34px); line-height: 1.2; }
+.card > div:not(.saw) { min-height: 4.4em; font-size: clamp(21px, 3.5vh, 34px); }
 .saw { display: flex; align-items: center; gap: clamp(10px, 1vw, 18px); }
-.saw figure { flex: none; height: clamp(52px, 11vh, 120px); aspect-ratio: 1; display: grid; place-items: center; color: var(--calm); background: var(--panel-2); border-radius: 10px; overflow: hidden; }
+.saw figure { flex: none; height: clamp(64px, 12vh, 130px); aspect-ratio: 1; display: grid; place-items: center; color: var(--calm); background: var(--panel-2); border-radius: 10px; overflow: hidden; }
 .saw figure img { width: 100%; height: 100%; object-fit: cover; }
 .saw figure .icon { width: 78%; height: 78%; }
 .stamp { margin: 0 calc(-1 * clamp(14px, 1.4vw, 26px)) 0; height: clamp(42px, 6.6vh, 64px); flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(20px, 3vh, 28px); color: var(--ink); background: var(--result); }
-.stamp svg { width: 1.1em; height: 1.1em; }
+.stamp svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 
-.result-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: clamp(16px, 2vw, 40px); min-height: clamp(70px, 11vh, 110px); animation: rise .45s ease both; animation-delay: 2.1s; }
-.result-why { min-width: 0; display: flex; flex-direction: column; gap: clamp(4px, 1vh, 10px); font-size: clamp(18px, 2.7vh, 25px); line-height: 1.3; }
-.result-why b { color: var(--calm); }
-.elsewhere { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: clamp(16px, 1.25vw, 22px); }
-.pill { display: inline-flex; align-items: center; gap: 8px; color: var(--text); white-space: nowrap; }
-.pill::before { content: ""; width: .7em; height: .7em; border-radius: 50%; background: var(--result, #ffcc55); }
-.pill b { color: var(--text); }
-.result-actions { flex: none; display: flex; align-items: center; gap: 10px; }
-.result-actions button { white-space: nowrap; }
+.result-foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.4vh, 14px); animation: rise .45s ease both; animation-delay: 2.1s; }
+.result-actions { display: flex; align-items: center; gap: 14px; }
+.result-actions button { min-width: clamp(180px, 15vw, 280px); }
+
+/* ---------- briefing ---------- */
+/* The only explanation anywhere, and only if the visitor asks for it. */
+.briefing { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: var(--gutter); background: rgba(6, 9, 10, .88); }
+.brief-box { width: min(1040px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: clamp(12px, 2.6vh, 28px); padding: clamp(20px, 4.4vh, 52px) clamp(22px, 3vw, 56px); background: var(--panel); border: 1px solid var(--muted); border-radius: 18px; animation: rise .3s ease both; }
+.brief-box h2 { font-family: var(--alien); font-size: clamp(42px, 7.6vh, 80px); line-height: .9; letter-spacing: .22em; color: var(--calm); }
+.brief-lines { display: flex; flex-direction: column; gap: clamp(6px, 1.4vh, 14px); font-size: clamp(20px, 3.1vh, 30px); line-height: 1.3; }
+.brief-moves { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: clamp(4px, .6vw, 12px); }
+.brief-moves div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; text-align: center; line-height: 1.1; font-size: clamp(16px, 1.9vh, 18px); color: var(--muted); background: var(--panel-2); border-radius: 10px; }
+.brief-moves .icon { width: 100%; height: clamp(40px, 7vh, 72px); color: var(--calm); }
+.brief-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brief-foot button { min-width: clamp(140px, 12vw, 220px); }
 
 @keyframes stamp { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: none; } }
-@keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 /* ---------- small screens and reduced motion ---------- */
-@media (max-width: 1100px) {
-  .steps li:not(.on) { display: none; }
-  .steps li.on::before { display: none; }
-}
 @media (max-width: 900px) {
   body { height: auto; min-height: 100vh; overflow: auto; }
   body[data-view="intro"] .intro-view, body[data-view="contact"] .contact-view { grid-template-columns: 1fr; }
   .cam { flex: none; aspect-ratio: 4 / 3; }
-  .alien, .intro-hero { flex: none; height: 260px; }
-  .behaviours { grid-template-columns: repeat(5, 1fr); }
-  .action { height: auto; }
-  .choices { grid-template-columns: 1fr; }
+  .alien, .intro-alien { flex: none; height: 260px; }
+  .behaviours, .brief-moves { grid-template-columns: repeat(5, 1fr); }
+  .console { height: auto; min-height: 190px; }
   .cards { grid-template-columns: 1fr; }
-  .result, .result-foot { flex-wrap: wrap; }
-  .title span { display: none; }
+  .result { flex-wrap: wrap; }
+  .signal-title { white-space: normal; }
+  .brief-box { overflow: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .glyph { opacity: 1; animation: none; }
-  .verdict h2, .result-verdict h2, .mark, .card, .result-foot, .intro-story > * { animation: none; }
+  .signal-title, .card, .result-foot, .brief-box, .respond strong, .intro-main > *, .intro-story > .note { animation: none; }
   body[data-scan="on"] .scan { animation: none; opacity: .5; transform: translateY(150%); }
 }

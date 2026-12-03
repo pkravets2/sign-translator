@@ -12,47 +12,32 @@
 <canvas id="space" aria-hidden="true"></canvas>
 
 <header class="top">
-  <h1 class="title">Alien Intelligence <span>Lost in Translation</span></h1>
-  <ol class="steps" id="steps">
-    <li data-step="contact"><span>1</span>First contact</li>
-    <li data-step="questions"><span>2</span>Its questions</li>
-    <li data-step="verdict"><span>3</span>Its verdict</li>
-  </ol>
-  <div class="top-right">
-    <button id="helpBtn" class="quiet" aria-expanded="false">How it works</button>
-    <button id="soundBtn" class="quiet" aria-pressed="true">Sound on</button>
-  </div>
+  <button id="helpBtn" aria-expanded="false">Briefing</button>
+  <button id="soundBtn" aria-pressed="false">
+    <span id="soundWord">Mute</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+  </button>
 </header>
 
-<!-- ============ Welcome: what is about to happen ============ -->
+<!-- ============ Welcome ============ -->
 <main class="view intro-view">
   <section class="intro-story">
-    <h2>Something is trying to talk to you.</h2>
-    <p class="intro-lead">An alien is watching you through the camera. It will decide what you mean.</p>
-
-    <ol class="intro-steps">
-      <li><div class="pic" id="stepAsk"></div><h3><span>1</span>It asks</h3></li>
-      <li><div class="pic" id="stepShow"></div><h3><span>2</span>Answer with your hands or face</h3></li>
-      <li><div class="pic" id="stepJudge"></div><h3><span>3</span>See how it read you</h3></li>
-    </ol>
-
-    <div class="intro-go">
+    <div class="intro-main">
+      <h2 class="signal-title"><span>CONNECTION</span><span class="ghost" id="introGlyphs" aria-hidden="true"></span></h2>
+      <p class="intro-lead">Something awaits you. It wants to talk.</p>
       <div class="intro-actions">
         <button id="beginBtn" class="primary big">Start</button>
-        <button id="noCamBtn" class="quiet">Play without a camera</button>
+        <button id="noCamBtn" class="big">Start Without Camera</button>
       </div>
-      <p class="intro-note">About 4 minutes. It uses your camera, nothing is recorded, and its judgements are made up.</p>
     </div>
+    <p class="note">Playtime is around 4 minutes. It uses your camera, nothing is recorded, and its judgements are pre-determined fiction.</p>
   </section>
 
-  <!-- an empty window onto the 3D space: the alien waits here, already talking -->
-  <section class="intro-hero" aria-hidden="true">
-    <div class="intro-alien" id="introAlien"></div>
-    <div class="glyphs" id="introGlyphs"></div>
-  </section>
+  <!-- an empty window onto the 3D space: the alien waits here -->
+  <section class="intro-alien" id="introAlien" aria-hidden="true"></section>
 </main>
 
-<!-- ============ The encounter: its eyes on the left, the alien on the right ============ -->
+<!-- ============ The encounter: the camera on the left, the alien on the right ============ -->
 <main class="view contact-view">
   <section class="eyes">
     <div class="cam">
@@ -60,61 +45,59 @@
       <canvas id="overlay"></canvas>
       <div class="scan"></div>
       <div class="cam-status" id="camStatus"><strong>Starting the camera…</strong><p>This takes a few seconds the first time.</p></div>
+      <div class="respond" role="status"><strong>RESPOND NOW!</strong><span id="respondHow"></span></div>
+      <p class="cam-tag"><i></i><span id="camTag">CAM 1</span></p>
     </div>
-    <p class="can-see" id="canSee">What it can see you do</p>
     <div class="behaviours" id="behaviours"></div>
   </section>
 
   <section class="encounter">
     <div class="alien" id="alien"></div>
-    <div class="speech">
+    <div class="console">
       <div class="glyphs" id="glyphs"></div>
-      <p class="translation" id="translation"></p>
-    </div>
-    <div class="action">
       <p class="prompt" id="prompt" aria-live="polite"></p>
-      <div class="choices" id="choices"></div>
       <div class="timer" id="timer"><i id="timerBar"></i></div>
-      <div class="verdict" id="verdict" hidden>
-        <h2 id="verdictTitle"></h2>
-        <p id="verdictLine"></p>
-        <div class="verdict-foot">
-          <button id="reportBtn" class="primary">See how it read you</button>
-          <span>This verdict is fiction. It says nothing true about you.</span>
-        </div>
-      </div>
     </div>
   </section>
 </main>
 
-<!-- ============ The result: its verdict, then what you meant, what it saw, what it thought ============ -->
+<!-- ============ The result: its verdict, then what it saw and what it thought ============ -->
 <main class="view report-view">
   <header class="result">
     <div class="result-alien" id="resultAlien"></div>
     <div class="result-verdict">
-      <p id="resultWho"></p>
-      <h2 id="resultTitle"></h2>
+      <h2 class="signal-title"><span id="resultTitle"></span><span class="ghost" id="resultGlyphs" aria-hidden="true"></span></h2>
       <p id="resultLine"></p>
-    </div>
-    <div class="score">
-      <div class="marks" id="marks"></div>
-      <p id="scoreLine"></p>
     </div>
   </header>
 
   <div class="cards" id="cards"></div>
 
   <footer class="result-foot">
-    <div class="result-why">
-      <p id="resultWhy"></p>
-      <p class="elsewhere" id="elsewhere"></p>
-    </div>
     <div class="result-actions">
-      <button id="againBtn" class="quiet">Finish</button>
-      <button id="reportNext" class="primary big">Meet another alien</button>
+      <button id="againBtn" class="big">Finish</button>
+      <button id="reportNext" class="primary big">Meet Another Alien</button>
     </div>
+    <p class="note">Its verdict is fiction. Nothing was recorded.</p>
   </footer>
 </main>
+
+<!-- ============ Briefing: the only place anything is explained ============ -->
+<aside class="briefing" id="briefing" role="dialog" aria-modal="true" aria-labelledby="briefTitle" hidden>
+  <div class="brief-box">
+    <h2 id="briefTitle">Briefing</h2>
+    <ul class="brief-lines">
+      <li>Something has made contact. Nobody can read what it says.</li>
+      <li>It cannot hear you. It watches you through the camera.</li>
+      <li>When it waits, respond with your hands or your face. It can see these:</li>
+    </ul>
+    <div class="brief-moves" id="briefMoves"></div>
+    <div class="brief-foot">
+      <p class="note">Nothing is recorded. Its judgements are fiction.</p>
+      <button id="briefClose" class="primary">Close</button>
+    </div>
+  </div>
+</aside>
 
 <script type="module" src="js/main.js"></script>
 </body>

@@ -1,15 +1,15 @@
 # GBDA 414, Group 4: Alien Intelligence — Lost in Translation
 
-A first-contact installation. An alien watches you through the camera, asks you three things, and decides what you mean from how you move. It sees what you do. It does not understand you.
+A first-contact installation. An alien speaks to you in writing nobody can read, watches you through the camera, and decides what you mean from how you move. It sees what you do. It does not understand you.
 
 ## How to use it
 
 1. Press **Start** and allow the camera.
-2. The alien asks something. Pick what you want to tell it.
-3. Say it without words: wave, show an open hand, smile, frown, and so on. The pictures under the camera show everything it can see.
-4. Watch it react, then get its verdict. One last screen shows what you meant, what it saw, and what it thought.
+2. The alien speaks. Nothing it says is translated.
+3. When the screen says **RESPOND NOW!**, answer with your hands or your face: wave, show an open hand, smile, frown, and so on. The pictures under the camera show everything it can see.
+4. Watch it react, then get its verdict. One last screen shows what it saw and what it thought.
 
-No camera? Press **Play without a camera** and pick the pictures by hand. **How it works** in the top bar explains it again at any time.
+No camera? Press **Start Without Camera** and pick the pictures by hand. **Briefing** in the top corner is the only place the game is explained.
 
 ## The aliens
 
