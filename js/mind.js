@@ -16,24 +16,23 @@ export function mood(mind) {
 
 // Read one behaviour by one alien's rules. Anything it is unsure about gets pulled
 // toward what it already believes, so early judgments colour later ones.
+//   understood: its reading is what a person would ordinarily mean by that behaviour
+//   unsure:     it could not decide what the behaviour meant
 export function interpret(behaviour, mind, rules) {
   const rule = rules[behaviour];
   const before = mood(mind);
   let tone = rule.tone, trust = rule.trust || 0, threat = rule.threat || 0;
-  let swayed = null;
   if (tone === "uncertain" && before !== "uncertain") {
     tone = before;
-    swayed = before;
     if (before === "hostile") threat = 1; else trust = 1;
   }
   mind.trust += trust;
   mind.threat += threat;
-  return { behaviour, reads: rule.reads, reply: rule.reply, tone, swayed, moodAfter: mood(mind) };
+  return {
+    behaviour, reads: rule.reads, reply: rule.reply, tone,
+    understood: !!rule.fair, unsure: rule.tone === "uncertain", moodAfter: mood(mind),
+  };
 }
-
-// Did the alien take it the way the visitor meant it?
-const MATCH = { friendly: "friendly", neutral: "uncertain", guarded: "hostile" };
-export const understood = (intentTone, readTone) => MATCH[intentTone] === readTone;
 
 // The final verdict. Trust and threat decide between welcome, rejection and
 // confusion. A welcome it reached without understanding the visitor is a false one.
@@ -43,15 +42,4 @@ export function verdict(mind, exchanges) {
   if (score < 3) return "failure";
   const right = exchanges.filter(e => e.understood).length;
   return right * 2 > exchanges.length ? "peace" : "false";
-}
-
-// The same visit, replayed in front of a different alien: same intentions,
-// same behaviours, that alien's rules.
-export function replay(alien, log) {
-  const mind = newMind();
-  const readings = log.map(entry => {
-    const reading = interpret(entry.behaviour, mind, alien.rules);
-    return { ...reading, understood: understood(entry.intent.tone, reading.tone) };
-  });
-  return { alien, readings, verdict: verdict(mind, readings) };
 }

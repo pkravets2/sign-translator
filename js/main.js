@@ -1,21 +1,21 @@
 // Alien Intelligence: Lost in Translation.
-// First contact -> three exchanges (it asks, you choose, you show it) -> its verdict -> the result.
+// First contact -> three exchanges (it speaks, you respond, it reacts) -> its verdict -> the result.
+// Nothing the alien says is ever translated. The visitor only sees how it seems to behave.
 import { Senses } from "./senses.js";
 import { createSpace, MOOD_COLOURS } from "./space.js";
 import { glyphs } from "./glyphs.js";
 import { sound } from "./sound.js";
-import { newMind, interpret, understood, verdict, replay } from "./mind.js";
+import { newMind, interpret, verdict } from "./mind.js";
 import { EXCHANGES, BEHAVIOURS, ALIENS, VERDICTS } from "./story.js";
 
 const $ = id => document.getElementById(id);
-const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const WATCH_MS = 30000;        // how long it waits for you to show it something
+const WATCH_MS = 30000;        // how long it waits for a response
 const HOLD_MS = 1500;          // a hand shape or expression must be held this long to count
 const QUICK_MS = 500;          // a wave or head shake already takes a moment to spot
-const STILL_GRACE_MS = 4000;   // time to read the prompt before doing nothing starts to count
+const STILL_GRACE_MS = 4000;   // time to take in the prompt before doing nothing starts to count
 const STILL_MS = 8000;         // doing nothing for this long counts as staying still
-const REPORT_IDLE_MS = 150000; // an abandoned report resets for the next visitor
+const REPORT_IDLE_MS = 150000; // an abandoned result resets for the next visitor
 
 // A random alien to start with, unless the address asks for one: ?alien=watcher, counter or gardener.
 function firstAlien() {
@@ -25,13 +25,13 @@ function firstAlien() {
 
 const state = {
   view: "intro",               // intro | contact | report
-  helpOpen: false,             // the welcome screen, reopened mid-visit
-  camera: "none",              // none | on | off (playing with the pictures instead)
+  helpOpen: false,             // the briefing, open over whatever is on screen
+  camera: "none",              // none | on | off (answering with the pictures instead)
   mood: "idle",
   run: 0, mind: null, log: [],
   visit: firstAlien(),          // which alien comes next
   alien: null,
-  choosing: null, watching: null,
+  watching: null,
 };
 let senses = null;
 const space = createSpace($("space"));
@@ -61,6 +61,7 @@ for (const b of BEHAVIOURS) {
   $("behaviours").appendChild(el);
   tiles[b.id] = el;
 }
+$("briefMoves").innerHTML = BEHAVIOURS.map(b => `<div>${icon(b.id)}<span>${b.label}</span></div>`).join("");
 
 // ---------- which alien ----------
 function useAlien(alien) {
@@ -68,29 +69,24 @@ function useAlien(alien) {
   space.setAlien(alien.form, alien.idle);
   sound.setVoice(alien.voice);
   document.documentElement.style.setProperty("--idle", `rgb(${alien.idle.join(",")})`);
-  // The welcome shows this alien's own writing: a line it is already saying, and a question.
-  $("introGlyphs").style.setProperty("--gap", `${alien.voice.gap}ms`);
-  $("introGlyphs").innerHTML = glyphs(alien.opening, alien.script).html;
-  $("stepAsk").innerHTML = `${glyphs("WHO", alien.script).html}<b>?</b>`;
+  // The welcome title has the same word behind it in this alien's own writing.
+  ghost($("introGlyphs"), "CONNECTION");
+}
+function ghost(el, text) {
+  el.style.setProperty("--gap", `${state.alien.voice.gap}ms`);
+  el.innerHTML = glyphs(text, state.alien.script).html;
 }
 
-// ---------- view, step, mood ----------
+// ---------- view, mood, camera ----------
 function syncView() {
-  document.body.dataset.view = state.helpOpen ? "intro" : state.view;
+  document.body.dataset.view = state.view;
   document.body.dataset.help = state.helpOpen ? "open" : "";
   // The alien is drawn behind the page, over whichever empty window the current screen gives it.
-  const shown = document.body.dataset.view;
-  if (shown === "contact") space.place("anchored", $("alien"));
-  else if (shown === "report") space.place("anchored", $("resultAlien"), 0.72);
+  if (state.view === "contact") space.place("anchored", $("alien"));
+  else if (state.view === "report") space.place("anchored", $("resultAlien"), 0.72);
   else space.place("anchored", $("introAlien"), 0.8);
-  $("helpBtn").textContent = state.helpOpen ? "Close" : "How it works";
-  $("helpBtn").setAttribute("aria-expanded", state.helpOpen);
-  $("beginBtn").textContent = state.helpOpen ? "Back to where I was" : "Start";
 }
 function setView(view) { state.view = view; syncView(); }
-function setStep(step) {
-  document.querySelectorAll("#steps li").forEach(li => li.classList.toggle("on", li.dataset.step === step));
-}
 function setMood(mood) {
   state.mood = mood;
   document.body.dataset.mood = mood;
@@ -98,10 +94,15 @@ function setMood(mood) {
   sound.setMood(mood);
   if (senses) senses.ink = `rgb(${(MOOD_COLOURS[mood] || state.alien.idle).join(",")})`;
 }
+function setCamera(mode) {
+  state.camera = mode;
+  document.body.dataset.camera = mode;
+  $("camTag").textContent = mode === "on" ? "CAM 1" : "CAM OFF";
+}
 const caption = text => { $("prompt").textContent = text; };
 const scanning = on => { document.body.dataset.scan = on ? "on" : ""; };
 
-// A wait that stops counting while "How it works" is open.
+// A wait that stops counting while the briefing is open.
 async function pause(ms) {
   for (let left = ms; left > 0;) {
     await new Promise(r => setTimeout(r, 100));
@@ -110,50 +111,38 @@ async function pause(ms) {
 }
 
 // ---------- the alien speaks ----------
-// Its marks appear one by one with a chirp each. A translation, if there is one, follows.
-async function alienSays(text, translation) {
+// Its marks appear one by one with a chirp each. Nobody translates them.
+async function alienSays(text) {
   const line = glyphs(text, state.alien.script);
-  $("translation").textContent = "";
   $("glyphs").style.setProperty("--gap", `${state.alien.voice.gap}ms`);
   $("glyphs").innerHTML = line.html;
   const ms = sound.speak(line.count, state.mood);
   space.speak(ms);
   await pause(ms + 500);
-  if (translation) $("translation").textContent = `≈ ${translation}`;
 }
 
-// ---------- you choose what you mean ----------
-function choose(question, intents) {
-  caption(question);
-  $("choices").innerHTML = intents.map((it, i) =>
-    `<button data-i="${i}"><b>${i + 1}</b><span>${esc(it.say)}</span></button>`).join("");
-  return new Promise(resolve => {
-    state.choosing = i => {
-      if (!intents[i] || state.helpOpen) return;
-      state.choosing = null;
-      $("choices").innerHTML = "";
-      sound.click();
-      resolve(intents[i]);
-    };
-  });
-}
-$("choices").onclick = e => {
-  const b = e.target.closest("button");
-  if (b && state.choosing) state.choosing(Number(b.dataset.i));
-};
-
-// ---------- you show it, and it watches ----------
+// ---------- it waits, and you have to respond ----------
 function watch() {
   const camera = state.camera === "on";
-  caption(camera ? "Now say it without words. Use your hands or your face."
-    : "Now say it without words. Pick one of the pictures on the left.");
+  caption("It seems to wait for your response.");
+  $("respondHow").textContent = camera ? "Use your hands or your face." : "Pick a picture below.";
+  $("timerBar").style.width = "100%";
   document.body.dataset.watching = camera ? "camera" : "pictures";
   scanning(camera);
   const now = performance.now();
   return new Promise(resolve => {
-    state.watching = { resolve, deadline: camera ? now + WATCH_MS : Infinity, startedAt: now, candidate: null, since: now, votes: [] };
+    state.watching = { resolve, deadline: now + WATCH_MS, startedAt: now, candidate: null, since: now, votes: [] };
   });
 }
+
+// The time left to respond. Running out counts as doing nothing.
+setInterval(() => {
+  const w = state.watching;
+  if (!w || state.helpOpen) return;
+  const now = performance.now();
+  $("timerBar").style.width = `${Math.max(0, (w.deadline - now) / WATCH_MS) * 100}%`;
+  if (now > w.deadline) lock("still", "timeout");
+}, 100);
 
 function showProgress(id, amount) {
   for (const key in tiles) {
@@ -168,7 +157,7 @@ function lock(behaviour, source) {
   const w = state.watching;
   if (!w) return;
   state.watching = null;
-  document.body.dataset.watching = "";
+  delete document.body.dataset.watching;
   scanning(false);
   showProgress(behaviour, 1);
   sound.seen();
@@ -180,8 +169,6 @@ function onFrame(f) {
   if (f.face) space.lookAt(1 - f.face.x, f.face.y);          // the picture is mirrored for the visitor
   const w = state.watching;
   if (!w || state.helpOpen || state.camera !== "on") return;
-  $("timerBar").style.width = `${Math.max(0, (w.deadline - f.now) / WATCH_MS) * 100}%`;
-  if (f.now > w.deadline) return lock("still", "timeout");
 
   // What is the visitor doing, steadily enough to trust? "none" means nothing it knows.
   w.votes.push(f.doing || (f.present && !f.busy ? "none" : "unknown"));
@@ -203,10 +190,11 @@ function onFrame(f) {
 // ---------- the encounter ----------
 // The mood each verdict leaves it in.
 const VERDICT_MOOD = { peace: "friendly", false: "friendly", failure: "uncertain", hostile: "hostile" };
+// All the visitor is told about a reaction: what it looks like from outside.
 const REACTIONS = {
-  friendly: "It eases toward you.",
-  uncertain: "It hesitates.",
-  hostile: "It pulls back and bristles.",
+  friendly: "It seems to ease toward you.",
+  uncertain: "It seems unsure of you.",
+  hostile: "It seems to pull away.",
 };
 
 async function encounter() {
@@ -215,57 +203,43 @@ async function encounter() {
   state.mind = newMind();
   state.log = [];
   useAlien(ALIENS[state.visit % ALIENS.length]);
-  $("verdict").hidden = true;
-  $("glyphs").innerHTML = ""; $("translation").textContent = ""; $("choices").innerHTML = "";
+  $("glyphs").innerHTML = "";
   showProgress(null, 0);
   setMood("idle");
-  setStep("contact");
   setView("contact");
 
-  // First contact: it speaks, nobody understands, so it starts to watch.
+  // First contact: it speaks, and nobody can read it.
   caption("Something is here.");
   await pause(2200); if (!alive()) return;
   await alienSays(state.alien.opening); if (!alive()) return;
-  caption("It is speaking. You cannot read it.");
-  await pause(3400); if (!alive()) return;
-  caption("It cannot hear you either. So it watches.");
-  scanning(true);
-  await pause(3600); if (!alive()) return;
-  scanning(false);
-  caption("A translator is guessing at its words. Treat them as rough.");
-  await pause(3200); if (!alive()) return;
+  caption("It seems to be speaking to you.");
+  await pause(2800); if (!alive()) return;
 
-  for (let i = 0; i < EXCHANGES.length; i++) {
-    const ex = EXCHANGES[i];
-    setStep(i === 0 ? "contact" : "questions");
+  for (const ex of EXCHANGES) {
     caption("");
-    await alienSays(ex.asks, `${ex.asks}?`); if (!alive()) return;
-
-    const offerRepair = ex.repair && state.log.some(e => !e.understood);
-    const intent = await choose("What do you want to tell it?", offerRepair ? [...ex.intents, ex.repair] : ex.intents);
-    if (!alive()) return;
+    await alienSays(ex.asks); if (!alive()) return;
     const seen = await watch(); if (!alive()) return;
 
-    caption("It saw you. It is deciding what that meant.");
+    caption("It seems to be thinking.");
     space.think(true);
     await pause(2000); if (!alive()) return;
     space.think(false);
 
     // Recognition is done. Now the alien decides what it meant.
     const reading = interpret(seen.behaviour, state.mind, state.alien.rules);
-    state.log.push({ asks: ex.asks, intent, ...seen, ...reading, understood: understood(intent.tone, reading.tone) });
+    // Reading meaning into a response that never came is never an understanding.
+    state.log.push({ ...seen, ...reading, understood: reading.understood && seen.source !== "timeout" });
     setMood(reading.moodAfter);
     space.react(reading.tone);                 // the live reaction: it comes closer, or pulls away
     caption(REACTIONS[reading.tone]);
-    await alienSays(reading.reply, `${reading.reply}.`); if (!alive()) return;
-    await pause(3600); if (!alive()) return;
+    await alienSays(reading.reply); if (!alive()) return;
+    await pause(3000); if (!alive()) return;
     showProgress(null, 0);
   }
 
-  // Its verdict.
-  setStep("verdict");
-  $("glyphs").innerHTML = ""; $("translation").textContent = "";
-  caption("It has seen enough. It is deciding what you are.");
+  // Its verdict: one last reaction, then the result.
+  $("glyphs").innerHTML = "";
+  caption("It seems to be deciding.");
   space.think(true);
   await pause(3200); if (!alive()) return;
   space.think(false);
@@ -274,51 +248,41 @@ async function encounter() {
   setMood(VERDICT_MOOD[kind]);
   space.react(VERDICT_MOOD[kind]);             // it comes forward to welcome you, or recoils
   sound.verdict(kind);
-  await alienSays(VERDICTS[kind].alien, `${VERDICTS[kind].alien}.`); if (!alive()) return;
-  caption("");
-  $("verdictTitle").textContent = VERDICTS[kind].title;
-  $("verdictLine").textContent = VERDICTS[kind].line;
-  $("verdict").hidden = false;
+  caption("It seems to have decided.");
+  await alienSays(VERDICTS[kind].alien); if (!alive()) return;
+  await pause(2200); if (!alive()) return;
+  showReport();
 }
 
 // ---------- the result ----------
-// One screen: its verdict, how often it understood, and for each question what you meant,
-// what it saw and what it thought. The cards arrive one at a time.
-const TICK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>`;
-const CROSS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+// One screen: its verdict, then for each response what it saw and what it thought.
+// Nothing here says why. That is left for the visitor to work out.
+const SIGNS = {
+  right: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>`,
+  wrong: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  unsure: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a4 4 0 1 1 6.2 3.3c-1.4.9-2.2 1.7-2.2 3.2M12 19.6v.1"/></svg>`,
+};
+const STAMPS = { right: "Understood", wrong: "Misread", unsure: "Unsure" };
 let reveal = [];
 
 function showReport() {
-  const log = state.log, alien = state.alien, kind = state.verdict;
-  const right = log.filter(e => e.understood).length;
+  const log = state.log, kind = state.verdict;
 
-  $("resultWho").textContent = `${alien.name}\u2019s verdict`;
   $("resultTitle").textContent = VERDICTS[kind].title;
+  ghost($("resultGlyphs"), VERDICTS[kind].title);
   $("resultLine").textContent = VERDICTS[kind].line;
-  $("marks").innerHTML = log.map((e, i) =>
-    `<i class="mark ${e.understood ? "right" : "wrong"}" style="--n:${i}">${e.understood ? TICK : CROSS}</i>`).join("");
-  $("scoreLine").textContent = `It understood you ${right} of ${log.length} times`;
 
   $("cards").innerHTML = log.map((e, i) => {
-    const saw = e.source === "timeout" ? "Nothing, so it counted stillness" : nameOf(e.behaviour).label;
-    const unsure = e.swayed ? `<small>It was unsure, so it assumed the ${e.swayed === "hostile" ? "worst" : "best"}.</small>` : "";
-    return `<article class="card ${e.understood ? "right" : "wrong"}" style="--n:${i}">
-      <div><h4>You meant</h4><p>\u201c${esc(e.intent.say)}\u201d</p></div>
+    const how = e.understood ? "right" : e.unsure ? "unsure" : "wrong";
+    const saw = e.source === "timeout" ? "Nothing it knew" : nameOf(e.behaviour).label;
+    return `<article class="card ${how}" style="--n:${i}">
       <div class="saw">
         <figure>${e.snap ? `<img src="${e.snap}" alt="Camera still from this moment">` : icon(e.behaviour)}</figure>
         <div><h4>It saw</h4><p>${saw}</p></div>
       </div>
-      <div><h4>It thought</h4><p>${e.reads}</p>${unsure}</div>
-      <b class="stamp">${e.understood ? TICK : CROSS}${e.understood ? "Understood" : "Misread"}</b>
+      <div><h4>It thought</h4><p>${e.reads}</p></div>
+      <b class="stamp">${SIGNS[how]}${STAMPS[how]}</b>
     </article>`;
-  }).join("");
-
-  // Why it read you that way, and what the other aliens would have made of the same moves.
-  $("resultWhy").innerHTML = `<b>Why?</b> ${alien.learned}`;
-  $("elsewhere").innerHTML = "Same moves, different alien:" + ALIENS.filter(a => a !== alien).map(a => {
-    const end = replay(a, log).verdict;
-    const look = { friendly: "right", hostile: "wrong" }[VERDICT_MOOD[end]] || "";
-    return `<span class="pill ${look}"><b>${a.name}</b> ${VERDICTS[end].title.toLowerCase()}</span>`;
   }).join("");
 
   sound.quiet();
@@ -327,7 +291,6 @@ function showReport() {
   reveal = log.map((e, i) => setTimeout(() => sound.mark(e.understood), 500 + i * 600));
   armIdleReset();
 }
-$("reportBtn").onclick = showReport;
 $("reportNext").onclick = () => {
   state.visit++;                               // same visitor, a different alien
   clearTimeout(idleTimer);
@@ -347,13 +310,14 @@ function reset() {
   state.run++;
   state.visit++;
   useAlien(ALIENS[state.visit % ALIENS.length]);
-  state.watching = null; state.choosing = null; state.helpOpen = false;
-  document.body.dataset.watching = "";
+  state.watching = null; state.helpOpen = false;
+  delete document.body.dataset.watching;
   scanning(false);
   clearTimeout(idleTimer);
   reveal.forEach(clearTimeout);
   setMood("idle");
   sound.quiet();
+  $("briefing").hidden = true;
   setView("intro");
 }
 $("againBtn").onclick = reset;
@@ -362,22 +326,24 @@ $("againBtn").onclick = reset;
 async function startCamera() {
   const status = $("camStatus");
   status.innerHTML = `<strong>Starting the camera…</strong><p>This takes a few seconds the first time.</p>`;
+  setCamera("none");
   setView("contact");
   caption("");
+  $("glyphs").innerHTML = "";
   try {
     senses = new Senses($("video"), $("overlay"));
     senses.onFrame = onFrame;
     await senses.start();
-    state.camera = "on";
-    document.body.dataset.camera = "on";
+    setCamera("on");
     encounter();
   } catch (err) {
     console.error(err);
     senses = null;
+    setCamera("off");
     status.innerHTML = `<strong>The camera did not start</strong>
-      <p>Allow camera access for this page and try again, or play with the pictures instead.</p>
-      <div class="cam-actions"><button id="retryBtn" class="primary">Try again</button>
-      <button id="skipCamBtn">Play without a camera</button></div>`;
+      <p>Allow camera access for this page and try again.</p>
+      <div class="cam-actions"><button id="retryBtn" class="primary">Try Again</button>
+      <button id="skipCamBtn">Start Without Camera</button></div>`;
     $("retryBtn").onclick = startCamera;
     $("skipCamBtn").onclick = () => begin(false);
   }
@@ -387,18 +353,17 @@ function begin(withCamera) {
   sound.start();
   if (withCamera && state.camera === "on") return encounter();
   if (withCamera) return startCamera();
-  state.camera = "off";
-  document.body.dataset.camera = "off";
-  $("camStatus").innerHTML = `<strong>Camera off</strong><p>When it is your turn, pick one of the pictures below.</p>`;
+  setCamera("off");
+  $("camStatus").innerHTML = `<strong>Camera off</strong><p>You will answer with the pictures below.</p>`;
   encounter();
 }
-$("beginBtn").onclick = () => (state.helpOpen ? toggleHelp(false) : begin(state.camera !== "off"));
+$("beginBtn").onclick = () => begin(true);
 $("noCamBtn").onclick = () => begin(false);
 
-// "How it works" reopens the welcome without losing your place. Everything waits while it is open.
+// The briefing opens over whatever is on screen. Everything waits while it is open.
 let helpSince = 0;
 function toggleHelp(open) {
-  if (open === state.helpOpen || (open && state.view === "intro")) return;
+  if (open === state.helpOpen) return;
   const now = performance.now();
   if (open) helpSince = now;
   else if (state.watching) {
@@ -406,15 +371,20 @@ function toggleHelp(open) {
     state.watching.deadline += away; state.watching.startedAt += away; state.watching.since = now;
   }
   state.helpOpen = open;
+  $("briefing").hidden = !open;
+  $("helpBtn").setAttribute("aria-expanded", open);
   syncView();
+  (open ? $("briefClose") : $("helpBtn")).focus();
 }
 $("helpBtn").onclick = () => toggleHelp(!state.helpOpen);
+$("briefClose").onclick = () => toggleHelp(false);
+$("briefing").onclick = e => { if (e.target === $("briefing")) toggleHelp(false); };
 
 $("soundBtn").onclick = () => {
   sound.start();
   sound.setEnabled(!sound.enabled);
-  $("soundBtn").textContent = sound.enabled ? "Sound on" : "Sound off";
-  $("soundBtn").setAttribute("aria-pressed", sound.enabled);
+  $("soundWord").textContent = sound.enabled ? "Mute" : "Unmute";
+  $("soundBtn").setAttribute("aria-pressed", !sound.enabled);
   if (sound.enabled) sound.seen();              // doubles as a sound check
 };
 
@@ -423,15 +393,10 @@ document.addEventListener("keydown", e => {
   const onButton = e.target instanceof Element && e.target.matches("button");
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (state.helpOpen) { if (e.key === "Escape" || (e.key === "Enter" && !onButton)) toggleHelp(false); return; }
-  if (state.view === "intro") { if (e.key === "Enter" && !onButton) $("beginBtn").click(); return; }
-  if (state.view === "report") { if (e.key === "Enter" && !onButton) $("reportNext").click(); return; }
-  if (state.choosing && /^[1-4]$/.test(e.key)) return state.choosing(Number(e.key) - 1);
-  if (e.key === "Enter" && !onButton && !$("verdict").hidden) $("reportBtn").click();
+  if (e.key !== "Enter" || onButton) return;
+  if (state.view === "intro") $("beginBtn").click();
+  else if (state.view === "report") $("reportNext").click();
 });
-
-// The pictures for steps 2 and 3 on the welcome.
-$("stepShow").innerHTML = icon("palm") + icon("smile");
-$("stepJudge").innerHTML = `<i class="mark right">${TICK}</i><i class="mark wrong">${CROSS}</i>`;
 
 useAlien(ALIENS[state.visit % ALIENS.length]);
 syncView();

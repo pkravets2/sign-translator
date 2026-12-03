@@ -1,36 +1,12 @@
-// The script: the aliens, what they ask, and what the visitor can choose to mean.
-// Edit here to change the questions, the choices, or how an alien reads people.
+// The script: the aliens, what they say, and how each one reads people.
+// Edit here to change what an alien says or how it judges a behaviour.
 
-// Each exchange: the alien asks, the visitor picks what they want to say,
-// then says it without words.
-//   tone: friendly | neutral | guarded   (what the visitor means)
+// What it says before each response. This is only ever shown in the alien's own
+// writing: nobody on screen translates it, so the visitor has to respond blind.
 export const EXCHANGES = [
-  {
-    asks: "WHAT ARE YOU",
-    intents: [
-      { say: "Hello. I come in peace.", tone: "friendly" },
-      { say: "I am not sure about you yet.", tone: "neutral" },
-      { say: "Stay back.", tone: "guarded" },
-    ],
-  },
-  {
-    asks: "WHY ARE YOU HERE",
-    intents: [
-      { say: "To meet you.", tone: "friendly" },
-      { say: "I do not know.", tone: "neutral" },
-      { say: "That is my business.", tone: "guarded" },
-    ],
-  },
-  {
-    asks: "IF WE STAY WHAT WILL YOU DO",
-    intents: [
-      { say: "Welcome you.", tone: "friendly" },
-      { say: "Wait and see.", tone: "neutral" },
-      { say: "Ask you to leave.", tone: "guarded" },
-    ],
-    // Offered only if it has already misread the visitor once.
-    repair: { say: "You got me wrong. I mean no harm.", tone: "friendly", repair: true },
-  },
+  { asks: "WHAT ARE YOU" },
+  { asks: "WHY ARE YOU HERE" },
+  { asks: "IF WE STAY WHAT WILL YOU DO" },
 ];
 
 // The behaviours every alien can see, in the order they are shown to the visitor.
@@ -54,6 +30,9 @@ export const BEHAVIOURS = [
 //   idle:   its colour before it has judged anything
 //   rules:  for each behaviour, what it takes it to mean
 //           tone: friendly | uncertain | hostile, with how much trust or threat it adds
+//           fair: true where its reading is what a person would ordinarily mean.
+//                 Those are stamped "Understood" on the result. An uncertain one is
+//                 stamped "Unsure", and everything else "Misread".
 export const ALIENS = [
   {
     id: "watcher",
@@ -64,14 +43,14 @@ export const ALIENS = [
     opening: "WE HAVE WATCHED YOUR WORLD",
     rules: {
       wave: { reads: "A limb shaken at it: a warning to keep away.", reply: "YOU WARN ME AWAY", tone: "hostile", threat: 2 },
-      palm: { reads: "An empty hand: you carry no weapon.", reply: "YOUR HAND IS EMPTY. GOOD", tone: "friendly", trust: 2 },
+      palm: { reads: "An empty hand: you carry no weapon.", reply: "YOUR HAND IS EMPTY. GOOD", tone: "friendly", trust: 2, fair: true },
       handsUp: { reads: "You made yourself larger: a challenge.", reply: "YOU MAKE YOURSELF LARGE", tone: "hostile", threat: 3 },
       thumb: { reads: "One digit raised: it does not know this.", reply: "ONE. ONE WHAT", tone: "uncertain" },
       fist: { reads: "A closed hand: something is hidden inside.", reply: "YOU HIDE SOMETHING", tone: "hostile", threat: 2 },
       smile: { reads: "Teeth shown: a threat display.", reply: "YOU SHOW ME YOUR TEETH", tone: "hostile", threat: 2 },
       frown: { reads: "A lowered, quiet face: respect.", reply: "YOU ARE SERIOUS. I RESPECT THIS", tone: "friendly", trust: 2 },
       shake: { reads: "A head turning side to side: looking for a way out?", reply: "YOU LOOK FOR A WAY OUT", tone: "uncertain" },
-      still: { reads: "No movement: you are listening.", reply: "YOU ARE STILL. YOU LISTEN", tone: "friendly", trust: 1 },
+      still: { reads: "No movement: you are listening.", reply: "YOU ARE STILL. YOU LISTEN", tone: "friendly", trust: 1, fair: true },
     },
   },
   {
@@ -109,30 +88,30 @@ export const ALIENS = [
       smile: { reads: "A split across the fruit: you are rotting.", reply: "YOUR SKIN SPLITS", tone: "hostile", threat: 2 },
       frown: { reads: "Drooping: you need water.", reply: "YOU DROOP. YOU ARE DRY", tone: "uncertain" },
       shake: { reads: "Shaking off rain: it cannot tell why.", reply: "YOU SHAKE OFF THE RAIN", tone: "uncertain" },
-      still: { reads: "Rooted and calm: you thrive.", reply: "YOU ARE ROOTED. GOOD", tone: "friendly", trust: 2 },
+      still: { reads: "Rooted and calm: you thrive.", reply: "YOU ARE ROOTED. GOOD", tone: "friendly", trust: 2, fair: true },
     },
   },
 ];
 
 export const VERDICTS = {
   peace: {
-    title: "Peaceful contact",
-    line: "It trusts you, and it read you right.",
+    title: "Peaceful Contact",
+    line: "It understood that you meant no harm.",
     alien: "YOU ARE WELCOME HERE",
   },
   false: {
-    title: "False understanding",
-    line: "It trusts you. But not because of anything you meant.",
+    title: "False Understanding",
+    line: "It trusts you, but it never understood you.",
     alien: "YOU ARE WELCOME HERE",
   },
   failure: {
-    title: "Communication failure",
+    title: "Communication Failure",
     line: "It could not work out what you are.",
     alien: "WE DO NOT UNDERSTAND YOU",
   },
   hostile: {
     title: "Hostility",
-    line: "It has decided you are a threat.",
+    line: "It decided that you are a threat.",
     alien: "YOU ARE A DANGER TO US",
   },
 };
