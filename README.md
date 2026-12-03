@@ -4,12 +4,12 @@ A first-contact installation. An alien speaks to you in writing nobody can read,
 
 ## How to use it
 
-1. Press **Start** and allow the camera.
+1. Press **Start**, read the three-step briefing, press **Continue** and allow the camera.
 2. The alien speaks. Nothing it says is translated.
 3. When the screen says **RESPOND NOW!**, answer with your hands or your face: wave, show an open hand, smile, frown, and so on. The pictures under the camera show everything it can see.
 4. Watch it react, then get its verdict. One last screen shows what it saw and what it thought.
 
-No camera? Press **Start Without Camera** and pick the pictures by hand. **Briefing** in the top corner is the only place the game is explained.
+No camera? Press **Start Without Camera** and pick the pictures by hand. **Briefing** in the top corner brings the briefing back at any time.
 
 ## The aliens
 

@@ -82,21 +82,15 @@
   </footer>
 </main>
 
-<!-- ============ Briefing: the only place anything is explained ============ -->
+<!-- ============ Briefing: shown once after Start, and again from the top bar ============ -->
 <aside class="briefing" id="briefing" role="dialog" aria-modal="true" aria-labelledby="briefTitle" hidden>
-  <div class="brief-box">
-    <h2 id="briefTitle">Briefing</h2>
-    <ul class="brief-lines">
-      <li>Something has made contact. Nobody can read what it says.</li>
-      <li>It cannot hear you. It watches you through the camera.</li>
-      <li>When it waits, respond with your hands or your face. It can see these:</li>
-    </ul>
-    <div class="brief-moves" id="briefMoves"></div>
-    <div class="brief-foot">
-      <p class="note">Nothing is recorded. Its judgements are fiction.</p>
-      <button id="briefClose" class="primary">Close</button>
-    </div>
-  </div>
+  <h2 class="signal-title" id="briefTitle"><span>Briefing</span><span class="ghost" id="briefGlyphs" aria-hidden="true"></span></h2>
+  <ol class="brief-steps">
+    <li><span class="num">1</span><div class="pic" id="stepAsk"></div><p>It speaks in a language unknown to you and to anyone on Earth.</p></li>
+    <li><span class="num">2</span><div class="pic" id="stepShow"></div><p>Give your best answer using physical gestures.</p></li>
+    <li><span class="num">3</span><div class="pic" id="stepJudge"></div><p>Your answer will determine how it acts towards you.</p></li>
+  </ol>
+  <button id="briefClose" class="primary big">Continue<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </aside>
 
 <script type="module" src="js/main.js"></script>

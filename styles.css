@@ -179,16 +179,26 @@ body[data-watching] .timer { visibility: visible; }
 .result-actions button { min-width: clamp(180px, 15vw, 280px); }
 
 /* ---------- briefing ---------- */
-/* The only explanation anywhere, and only if the visitor asks for it. */
-.briefing { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: var(--gutter); background: rgba(6, 9, 10, .88); }
-.brief-box { width: min(1040px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: clamp(12px, 2.6vh, 28px); padding: clamp(20px, 4.4vh, 52px) clamp(22px, 3vw, 56px); background: var(--panel); border: 1px solid var(--muted); border-radius: 18px; animation: rise .3s ease both; }
-.brief-box h2 { font-family: var(--alien); font-size: clamp(42px, 7.6vh, 80px); line-height: .9; letter-spacing: .22em; color: var(--calm); }
-.brief-lines { display: flex; flex-direction: column; gap: clamp(6px, 1.4vh, 14px); font-size: clamp(20px, 3.1vh, 30px); line-height: 1.3; }
-.brief-moves { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: clamp(4px, .6vw, 12px); }
-.brief-moves div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; text-align: center; line-height: 1.1; font-size: clamp(16px, 1.9vh, 18px); color: var(--muted); background: var(--panel-2); border-radius: 10px; }
-.brief-moves .icon { width: 100%; height: clamp(40px, 7vh, 72px); color: var(--calm); }
-.brief-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brief-foot button { min-width: clamp(140px, 12vw, 220px); }
+/* A page of its own between the welcome and the alien: three pictures and one button. */
+.top { z-index: 3; }
+.briefing { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px, 4.6vh, 54px); padding: clamp(54px, 8vh, 84px) var(--gutter) clamp(14px, 2.6vh, 30px); background: radial-gradient(90% 80% at 50% 40%, #0f1a16 0%, var(--space) 70%); }
+.briefing > * { animation: rise .45s ease both; }
+.briefing > :nth-child(2) { animation-delay: .12s; }
+.briefing > :nth-child(3) { animation-delay: .3s; }
+.briefing .signal-title { --track: .3em; --signal: var(--calm); font-size: clamp(50px, min(11.5vh, 6.4vw), 124px); }
+.brief-steps { width: min(1280px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 60px); }
+.brief-steps li { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.2vh, 24px); text-align: center; }
+.num { width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: var(--calm); color: var(--ink); font-size: clamp(26px, 4.4vh, 46px); font-weight: 700; line-height: 1; }
+.pic { width: 100%; height: clamp(90px, 16vh, 176px); display: flex; align-items: center; justify-content: center; gap: clamp(8px, 1.2vw, 24px); background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); border-radius: 16px; color: var(--calm); }
+.pic .icon { height: 62%; aspect-ratio: 1; }
+.pic .word { display: flex; gap: 6px; }
+.pic .glyph { width: clamp(30px, 6vh, 62px); height: clamp(30px, 6vh, 62px); opacity: 1; animation: none; }
+.pic b { font-family: var(--alien); font-size: clamp(50px, 10vh, 104px); line-height: 1; font-weight: 400; }
+.pic .mark { width: clamp(46px, 8.6vh, 92px); height: clamp(46px, 8.6vh, 92px); display: grid; place-items: center; border-radius: 50%; border: 3px solid currentColor; color: var(--result); }
+.pic .mark svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.brief-steps p { max-width: 17em; font-size: clamp(19px, 3vh, 29px); line-height: 1.3; }
+.briefing button { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: clamp(220px, 18vw, 340px); }
+.briefing button svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 @keyframes stamp { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -199,15 +209,16 @@ body[data-watching] .timer { visibility: visible; }
   body[data-view="intro"] .intro-view, body[data-view="contact"] .contact-view { grid-template-columns: 1fr; }
   .cam { flex: none; aspect-ratio: 4 / 3; }
   .alien, .intro-alien { flex: none; height: 260px; }
-  .behaviours, .brief-moves { grid-template-columns: repeat(5, 1fr); }
+  .behaviours { grid-template-columns: repeat(5, 1fr); }
   .console { height: auto; min-height: 190px; }
   .cards { grid-template-columns: 1fr; }
   .result { flex-wrap: wrap; }
   .signal-title { white-space: normal; }
-  .brief-box { overflow: auto; }
+  .briefing { justify-content: flex-start; overflow: auto; }
+  .brief-steps { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .glyph { opacity: 1; animation: none; }
-  .signal-title, .card, .result-foot, .brief-box, .respond strong, .intro-main > *, .intro-story > .note { animation: none; }
+  .signal-title, .card, .result-foot, .briefing > *, .respond strong, .intro-main > *, .intro-story > .note { animation: none; }
   body[data-scan="on"] .scan { animation: none; opacity: .5; transform: translateY(150%); }
 }
