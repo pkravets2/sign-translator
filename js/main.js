@@ -10,8 +10,8 @@ import { EXCHANGES, BEHAVIOURS, ALIENS, VERDICTS } from "./story.js";
 
 const $ = id => document.getElementById(id);
 
-const WATCH_MS = 30000;        // how long it waits for a response
-const HOLD_MS = 1500;          // a hand shape or expression must be held this long to count
+const WATCH_MS = 20000;       // how long it waits for a response
+const HOLD_MS = 1500;         // a hand shape or expression must be held this long to count
 const QUICK_MS = 500;          // a wave or head shake already takes a moment to spot
 const STILL_GRACE_MS = 4000;   // time to take in the prompt before doing nothing starts to count
 const STILL_MS = 8000;         // doing nothing for this long counts as staying still
