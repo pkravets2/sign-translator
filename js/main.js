@@ -61,7 +61,6 @@ for (const b of BEHAVIOURS) {
   $("behaviours").appendChild(el);
   tiles[b.id] = el;
 }
-$("briefMoves").innerHTML = BEHAVIOURS.map(b => `<div>${icon(b.id)}<span>${b.label}</span></div>`).join("");
 
 // ---------- which alien ----------
 function useAlien(alien) {
@@ -71,6 +70,9 @@ function useAlien(alien) {
   document.documentElement.style.setProperty("--idle", `rgb(${alien.idle.join(",")})`);
   // The welcome title has the same word behind it in this alien's own writing.
   ghost($("introGlyphs"), "CONNECTION");
+  // So does the briefing, whose first picture is this alien asking something.
+  ghost($("briefGlyphs"), "BRIEFING");
+  $("stepAsk").innerHTML = `${glyphs("WHO", alien.script).html}<b>?</b>`;
 }
 function ghost(el, text) {
   el.style.setProperty("--gap", `${state.alien.voice.gap}ms`);
@@ -318,6 +320,7 @@ function reset() {
   setMood("idle");
   sound.quiet();
   $("briefing").hidden = true;
+  afterBrief = null;
   setView("intro");
 }
 $("againBtn").onclick = reset;
@@ -357,12 +360,15 @@ function begin(withCamera) {
   $("camStatus").innerHTML = `<strong>Camera off</strong><p>You will answer with the pictures below.</p>`;
   encounter();
 }
-$("beginBtn").onclick = () => begin(true);
-$("noCamBtn").onclick = () => begin(false);
+// Start shows the briefing first, and the encounter begins when it is continued. That only
+// happens on the way in from the welcome: meeting another alien skips it.
+$("beginBtn").onclick = () => toggleHelp(true, () => begin(true));
+$("noCamBtn").onclick = () => toggleHelp(true, () => begin(false));
 
-// The briefing opens over whatever is on screen. Everything waits while it is open.
-let helpSince = 0;
-function toggleHelp(open) {
+// The briefing also opens from the top bar, over whatever is on screen. Everything waits
+// while it is open.
+let helpSince = 0, afterBrief = null;
+function toggleHelp(open, then = null) {
   if (open === state.helpOpen) return;
   const now = performance.now();
   if (open) helpSince = now;
@@ -370,15 +376,20 @@ function toggleHelp(open) {
     const away = now - helpSince;
     state.watching.deadline += away; state.watching.startedAt += away; state.watching.since = now;
   }
+  afterBrief = open ? then : null;             // closing any other way than Continue cancels it
   state.helpOpen = open;
   $("briefing").hidden = !open;
   $("helpBtn").setAttribute("aria-expanded", open);
   syncView();
   (open ? $("briefClose") : $("helpBtn")).focus();
 }
+function continueBrief() {
+  const next = afterBrief;
+  toggleHelp(false);
+  if (next) next();
+}
 $("helpBtn").onclick = () => toggleHelp(!state.helpOpen);
-$("briefClose").onclick = () => toggleHelp(false);
-$("briefing").onclick = e => { if (e.target === $("briefing")) toggleHelp(false); };
+$("briefClose").onclick = continueBrief;
 
 $("soundBtn").onclick = () => {
   sound.start();
@@ -392,11 +403,19 @@ $("soundBtn").onclick = () => {
 document.addEventListener("keydown", e => {
   const onButton = e.target instanceof Element && e.target.matches("button");
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (state.helpOpen) { if (e.key === "Escape" || (e.key === "Enter" && !onButton)) toggleHelp(false); return; }
+  if (state.helpOpen) {
+    if (e.key === "Escape") toggleHelp(false);
+    else if (e.key === "Enter" && !onButton) continueBrief();
+    return;
+  }
   if (e.key !== "Enter" || onButton) return;
   if (state.view === "intro") $("beginBtn").click();
   else if (state.view === "report") $("reportNext").click();
 });
+
+// The pictures for steps 2 and 3 of the briefing.
+$("stepShow").innerHTML = icon("palm") + icon("smile");
+$("stepJudge").innerHTML = `<i class="mark right">${SIGNS.right}</i><i class="mark wrong">${SIGNS.wrong}</i>`;
 
 useAlien(ALIENS[state.visit % ALIENS.length]);
 syncView();
