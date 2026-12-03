@@ -10,11 +10,11 @@ import { EXCHANGES, BEHAVIOURS, ALIENS, VERDICTS } from "./story.js";
 
 const $ = id => document.getElementById(id);
 
-const WATCH_MS = 20000;       // how long it waits for a response
+const WATCH_MS = 12000;      // how long it waits for a response
 const HOLD_MS = 1500;         // a hand shape or expression must be held this long to count
 const QUICK_MS = 500;          // a wave or head shake already takes a moment to spot
-const STILL_GRACE_MS = 4000;   // time to take in the prompt before doing nothing starts to count
-const STILL_MS = 8000;         // doing nothing for this long counts as staying still
+const STILL_GRACE_MS = 3000;   // time to take in the prompt before doing nothing starts to count
+const STILL_MS = 6000;         // doing nothing for this long counts as staying still (must fit inside WATCH_MS)
 const REPORT_IDLE_MS = 150000; // an abandoned result resets for the next visitor
 
 // A random alien to start with, unless the address asks for one: ?alien=watcher, counter or gardener.
